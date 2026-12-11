@@ -1,0 +1,41 @@
+name: Publish DataGuard Preflight v0.1.0
+
+on:
+  push:
+    branches:
+      - release/v0.1.0
+
+jobs:
+  publish:
+    if: github.repository == 'AbdallahQoutbAli/dataguard-preflight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      CI_RUN_ID: '48684159759'
+      RELEASE_SHA: 'd92b445d3ba650a1b0098ab6549fa0a2f0b13e53'
+    steps:
+      - name: Publish the validated distributions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run view "$CI_RUN_ID" --json conclusion,headSha \
+            | jq -e --arg sha "$RELEASE_SHA" '.conclusion == "success" and .headSha == $sha'
+          gh run download "$CI_RUN_ID" --name dataguard-python-distributions --dir dist
+          gh release create v0.1.0 \
+            dist/dataguard_preflight-0.1.0-py3-none-any.whl \
+            dist/dataguard_preflight-0.1.0.tar.gz \
+            --target "$RELEASE_SHA" \
+            --title 'DataGuard Preflight v0.1.0' --notes-file - <<'NOTES'
+          First public release of DataGuard Preflight. Review proposed SQL Server column changes against a lineage snapshot before deployment.
+
+          - CLI and CI output with PASS, REVIEW and FAIL decisions.
+          - Local HTTP API and an MCP tool over stdio.
+          - Synthetic SQL Server to Power BI lineage demo.
+
+          Install the wheel and run `dataguard demo` to try it. This release analyses the supplied snapshot and does not execute SQL.
+          NOTES
