@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DataGuard lineage snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "source", "captured_at", "database", "identifier_matching", "nodes", "edges", "tables"],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"$ref": "#/$defs/text"},
+    "captured_at": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"},
+    "database": {"$ref": "#/$defs/name"},
+    "identifier_matching": {"enum": ["binary", "unknown"]},
+    "nodes": {
+      "type": "array", "maxItems": 5000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "label", "kind", "coverage"],
+        "properties": {
+          "id": {"$ref": "#/$defs/text"},
+          "label": {"$ref": "#/$defs/text"},
+          "kind": {"enum": ["table", "column", "view", "pipeline", "semantic_model", "report", "dataset", "constraint", "index", "other"]},
+          "coverage": {"enum": ["complete", "partial", "unknown"]}
+        }
+      }
+    },
+    "edges": {
+      "type": "array", "maxItems": 20000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["from", "to", "evidence"],
+        "properties": {
+          "from": {"$ref": "#/$defs/text"},
+          "to": {"$ref": "#/$defs/text"},
+          "evidence": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "tables": {
+      "type": "array", "maxItems": 5000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["schema", "table", "node", "column_inventory_complete", "explicit_projections_verified", "columns"],
+        "properties": {
+          "schema": {"$ref": "#/$defs/name"},
+          "table": {"$ref": "#/$defs/name"},
+          "node": {"$ref": "#/$defs/text"},
+          "column_inventory_complete": {"type": "boolean"},
+          "explicit_projections_verified": {"type": "boolean"},
+          "columns": {
+            "type": "object", "maxProperties": 1024,
+            "propertyNames": {"$ref": "#/$defs/name"},
+            "additionalProperties": {"$ref": "#/$defs/text"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S", "not": {"pattern": "[\\u0000-\\u001f\\u007f]"}},
+    "name": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S", "not": {"pattern": "[\\u0000-\\u001f\\u007f]"}}
+  }
+}

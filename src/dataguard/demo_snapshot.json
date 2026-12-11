@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "source": "Synthetic SQL Server and Power BI demo",
+  "captured_at": "2026-01-01T00:00:00Z",
+  "database": "RetailDemo",
+  "identifier_matching": "binary",
+  "nodes": [
+    {"id": "orders", "label": "sales.Orders", "kind": "table", "coverage": "complete"},
+    {"id": "net_amount", "label": "sales.Orders.NetAmount", "kind": "column", "coverage": "complete"},
+    {"id": "sales_view", "label": "sales.vw_Sales", "kind": "view", "coverage": "complete"},
+    {"id": "sales_model", "label": "Sales Model", "kind": "semantic_model", "coverage": "complete"},
+    {"id": "revenue_report", "label": "Revenue Report", "kind": "report", "coverage": "complete"},
+    {"id": "pending_orders", "label": "sales.PendingOrders", "kind": "table", "coverage": "unknown"}
+  ],
+  "edges": [
+    {"from": "orders", "to": "sales_view", "evidence": "Demo view definition"},
+    {"from": "net_amount", "to": "sales_view", "evidence": "NetAmount appears explicitly in the demo view definition"},
+    {"from": "sales_view", "to": "sales_model", "evidence": "Demo semantic model source expression"},
+    {"from": "sales_model", "to": "revenue_report", "evidence": "Demo report binding"}
+  ],
+  "tables": [
+    {
+      "schema": "sales",
+      "table": "Orders",
+      "node": "orders",
+      "column_inventory_complete": true,
+      "explicit_projections_verified": true,
+      "columns": {"NetAmount": "net_amount"}
+    },
+    {
+      "schema": "sales",
+      "table": "PendingOrders",
+      "node": "pending_orders",
+      "column_inventory_complete": false,
+      "explicit_projections_verified": false,
+      "columns": {}
+    }
+  ]
+}
